@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+secrets.h
+*.pem
+*.key
+*.log
+.vscode/
+__pycache__/
+/.factory-local/
+/AGENTS.md
+/docs/handover.md
+/LICENSE.draft

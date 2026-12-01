@@ -1,0 +1,567 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFLUXDB",
+      "label": "Factory InfluxDB",
+      "description": "Select the existing Flux data source",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "influxdb",
+      "name": "InfluxDB",
+      "version": "1.0.0"
+    }
+  ],
+  "id": null,
+  "uid": "of-v3-alarms",
+  "title": "Open Factory V3 | Alarms",
+  "tags": [
+    "open-factory",
+    "industrial-iot",
+    "edge"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "CNC-01 • Current fault",
+      "description": "Latest reading within three minutes; string values mapped to numeric codes for Stat rendering. Missing data is not an OFF state.",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: -3m)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"cnc01\" and r._field == \"fault_code\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == \"NONE\" then 0 else if r._value == \"SPINDLE_OVERHEAT\" then 1 else if r._value == \"INJECTION_OVERPRESSURE\" then 2 else -1}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NONE",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "SPINDLE_OVERHEAT",
+                  "color": "red",
+                  "index": 1
+                },
+                "2": {
+                  "text": "INJECTION_OVERPRESSURE",
+                  "color": "red",
+                  "index": 2
+                },
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No recent data",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "links": [
+        {
+          "title": "Open CNC-01",
+          "url": "/d/of-v3-cnc?${__url_time_range}",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "IMM-02 • Current fault",
+      "description": "Latest reading within three minutes; string values mapped to numeric codes for Stat rendering. Missing data is not an OFF state.",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: -3m)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"imm02\" and r._field == \"fault_code\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == \"NONE\" then 0 else if r._value == \"SPINDLE_OVERHEAT\" then 1 else if r._value == \"INJECTION_OVERPRESSURE\" then 2 else -1}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NONE",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "SPINDLE_OVERHEAT",
+                  "color": "red",
+                  "index": 1
+                },
+                "2": {
+                  "text": "INJECTION_OVERPRESSURE",
+                  "color": "red",
+                  "index": 2
+                },
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No recent data",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "links": [
+        {
+          "title": "Open IMM-02",
+          "url": "/d/of-v3-imm?${__url_time_range}",
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Machine state history",
+      "description": "State observations; gaps do not prove continued operation.",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"cnc01\" and r._field == \"machine_state\")"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"imm02\" and r._field == \"machine_state\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "RUNNING": {
+                  "text": "RUNNING",
+                  "color": "green",
+                  "index": 0
+                },
+                "IDLE": {
+                  "text": "IDLE",
+                  "color": "orange",
+                  "index": 1
+                },
+                "FAULT": {
+                  "text": "FAULT",
+                  "color": "red",
+                  "index": 2
+                },
+                "OFF": {
+                  "text": "OFF",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "noValue": "No recent data",
+          "displayName": "${__field.labels.asset_id}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "CNC01 fault history",
+      "description": "",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"cnc01\" and r._field == \"fault_code\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "NONE": {
+                  "text": "NONE",
+                  "color": "green",
+                  "index": 0
+                },
+                "SPINDLE_OVERHEAT": {
+                  "text": "SPINDLE_OVERHEAT",
+                  "color": "red",
+                  "index": 1
+                },
+                "INJECTION_OVERPRESSURE": {
+                  "text": "INJECTION_OVERPRESSURE",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "noValue": "No recent data",
+          "displayName": "CNC-01"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "IMM02 fault history",
+      "description": "",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"factory-data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"factory_telemetry\" and r.asset_id == \"imm02\" and r._field == \"fault_code\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "NONE": {
+                  "text": "NONE",
+                  "color": "green",
+                  "index": 0
+                },
+                "SPINDLE_OVERHEAT": {
+                  "text": "SPINDLE_OVERHEAT",
+                  "color": "red",
+                  "index": 1
+                },
+                "INJECTION_OVERPRESSURE": {
+                  "text": "INJECTION_OVERPRESSURE",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "noValue": "No recent data",
+          "displayName": "IMM-02"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Overview",
+      "url": "/d/of-v3-overview",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "Open Overview",
+      "asDropdown": false
+    },
+    {
+      "type": "link",
+      "title": "CNC-01",
+      "url": "/d/of-v3-cnc",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "Open CNC-01",
+      "asDropdown": false
+    },
+    {
+      "type": "link",
+      "title": "IMM-02",
+      "url": "/d/of-v3-imm",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "Open IMM-02",
+      "asDropdown": false
+    },
+    {
+      "type": "link",
+      "title": "Energy",
+      "url": "/d/of-v3-energy",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "Open Energy",
+      "asDropdown": false
+    }
+  ]
+}
