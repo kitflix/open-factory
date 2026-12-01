@@ -1,6 +1,6 @@
 # Architecture and data contract
 
-Open Factory IoT Lab is a simulator for an isolated lab network. An Arduino UNO R4 WiFi simulates two machines and one three-phase meter. Mosquitto receives MQTT telemetry, Telegraf parses it into InfluxDB 2, and Grafana queries it with Flux.
+Open Factory is an end-to-end industrial IoT telemetry system designed to run on an isolated network. An Arduino UNO R4 WiFi simulates two machines and one three-phase meter. Mosquitto receives MQTT telemetry, Telegraf parses it into InfluxDB 2, and Grafana queries it with Flux.
 
 | MQTT topic | Asset |
 | --- | --- |

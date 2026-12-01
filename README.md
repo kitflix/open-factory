@@ -1,12 +1,12 @@
-# Open Factory IoT Lab
+# Open Factory
 
-Open Factory IoT Lab is a local-first simulator for industrial telemetry. An Arduino UNO R4 WiFi simulates a CNC machine, an injection moulding machine and a three-phase energy meter. A Raspberry Pi 5 can run the gateway stack.
+Open Factory is a local-first, end-to-end industrial IoT system for machine telemetry, energy monitoring and fault visualization. An Arduino UNO R4 WiFi generates telemetry for a simulated CNC machine, injection moulding machine and three-phase energy meter. A Raspberry Pi 5 runs the gateway stack from MQTT ingestion through time-series storage and dashboards.
 
 **Data flow** · Arduino → MQTT/Mosquitto → Telegraf → InfluxDB 2 → Grafana
 
-The five Grafana dashboards show machine state, production, energy and simulated faults. Live cards use the last three minutes of telemetry. Production and energy totals are since the Arduino booted.
+The installer sets up InfluxDB and provisions the Grafana datasource and five dashboards. The dashboards show machine state, production, energy and simulated faults. Live cards use the last three minutes of telemetry. Production and energy totals are since the Arduino booted.
 
-## Start a fresh lab
+## Deploy the system
 
 On an isolated lab network, install Docker with the Compose plugin and Python 3.9 or newer. From this directory, run:
 
