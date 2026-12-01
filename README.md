@@ -1,6 +1,16 @@
 # Open Factory
 
-Open Factory is a local-first, end-to-end industrial IoT system for machine telemetry, energy monitoring and fault visualization. An Arduino UNO R4 WiFi generates telemetry for a simulated CNC machine, injection moulding machine and three-phase energy meter. A Raspberry Pi 5 runs the gateway stack from MQTT ingestion through time-series storage and dashboards.
+**An open-source, local-first Industrial IoT platform for manufacturing intelligence.**
+
+Open Factory provides an end-to-end architecture for machine telemetry, production monitoring, energy analytics and fault visualization using open-source technologies.
+
+The platform is designed to run on compatible Linux systems with Docker, from low-cost edge devices to industrial computers and on-premises servers.
+
+The reference implementation uses a Raspberry Pi 5 as the edge gateway and an Arduino UNO R4 WiFi to simulate two manufacturing machines and a three-phase energy meter.
+
+The telemetry layer is decoupled from the underlying hardware through MQTT and a documented JSON data contract, allowing compatible microcontrollers, industrial gateways, PLC integrations and software simulators to serve as data sources.
+
+The current release has been validated on Raspberry Pi 5 (Linux ARM64). Other Linux deployment environments are potential targets and have not yet been formally validated.
 
 **Data flow** · Arduino → MQTT/Mosquitto → Telegraf → InfluxDB 2 → Grafana
 
