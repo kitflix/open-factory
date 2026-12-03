@@ -16,6 +16,32 @@ The current release has been validated on Raspberry Pi 5 (Linux ARM64). Other Li
 
 The installer sets up InfluxDB and provisions the Grafana datasource and five dashboards. The dashboards show machine state, production, energy and simulated faults. Live cards use the last three minutes of telemetry. Production and energy totals are since the Arduino booted.
 
+## Before you start: understand the system
+
+You do not need previous experience with software deployment, Git or Docker. The Arduino simulates a factory; the Linux computer (gateway) collects the readings and displays them in your browser.
+
+```mermaid
+flowchart LR
+ A[Arduino UNO R4 WiFi] -->|MQTT over Wi-Fi| B[Mosquitto]
+ subgraph Gateway["Linux gateway — Docker"]
+ B --> C[Telegraf]
+ C --> D[InfluxDB]
+ D --> E[Grafana]
+ end
+ E --> F[Web browser]
+```
+
+| Component | What it means |
+| --- | --- |
+| MQTT / Mosquitto | A messaging protocol and the broker that receives machine readings. |
+| Telegraf | Collects incoming messages and converts them into database records. |
+| InfluxDB | Stores readings with timestamps so you can inspect historical data. |
+| Grafana | Displays charts, machine states and faults in your browser. |
+| Docker | Packages applications into isolated environments called containers. |
+| Docker Compose | Starts and manages those containers together. |
+
+You need an Arduino UNO R4 WiFi, a USB data cable, a compatible Linux gateway (the reference Pi 5 has 4 GB RAM), internet access for setup and a trusted local network connecting the board and gateway. For a new Pi, use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to install 64-bit Raspberry Pi OS. Ubuntu desktop/server is an alternative; a VPS is a rented remote Linux server.
+
 ## 1. Choose your deployment environment
 
 Start with a fresh 64-bit Linux installation and a user who can run administrative commands with `sudo`. The Linux computer hosting Docker is your **gateway**. It can run without a monitor if you can sign in over SSH.
@@ -29,18 +55,117 @@ Start with a fresh 64-bit Linux installation and a user who can run administrati
 
 ## 2. Install Docker
 
-Follow the [Docker Engine setup for your Linux distribution](docs/docker-setup.md). It includes the commands for Docker Engine, the Compose plugin, user permissions, and the `hello-world` test.
+**Where to run commands:** Open Terminal on the Raspberry Pi or Ubuntu computer. On a remote server, connect using SSH with your server username and address. Run gateway commands there unless stated otherwise. Copy and paste each command block. When sudo asks for your Linux password, typing may not display characters; this is normal.
 
-Already have Docker? Run these as the Linux user who will run the installer. If both succeed, skip to the download step.
+Already have Docker? Run:
 
 ```sh
 docker run --rm hello-world
 docker compose version
 ```
 
+If both succeed, skip to Step 3. Otherwise choose one of the two options below. These commands are for fresh installations; if you already run another container runtime, review Docker's official instructions before changing packages.
+
+### Option A — Raspberry Pi 5 (64-bit Raspberry Pi OS)
+
+```sh
+dpkg --print-architecture
+```
+
+Expect `arm64`. If the result is `armhf`, install a 64-bit OS first.
+
+Paste the complete block below, including its last line. It adds Docker's official Debian package source and installs Docker Engine and Compose.
+
+```sh
+sh -eu <<'INSTALL_DOCKER'
+. /etc/os-release
+suite="$VERSION_CODENAME"
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $suite
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+INSTALL_DOCKER
+```
+
+### Option B — Ubuntu (desktop, server or VPS)
+
+Use the following block on a supported Ubuntu release. It installs the same software using the Ubuntu package source.
+
+```sh
+sh -eu <<'INSTALL_DOCKER'
+. /etc/os-release
+suite="${UBUNTU_CODENAME:-$VERSION_CODENAME}"
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $suite
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+INSTALL_DOCKER
+```
+
+For other Linux distributions, follow the [official Docker installation instructions](https://docs.docker.com/engine/install/). See also [Docker setup details](docs/docker-setup.md).
+
+### Verify and configure Docker permissions
+
+```sh
+sudo docker run --rm hello-world
+sudo docker compose version
+```
+
+Expect "Hello from Docker!" and a Compose version number. If the daemon is unavailable, check `sudo systemctl status docker` (press Q to exit).
+
+Allow your trusted Linux administrator account to run Docker without sudo:
+
+```sh
+getent group docker >/dev/null || sudo groupadd docker
+sudo usermod -aG docker "$USER"
+```
+
+**Security:** membership of the docker group gives root-level control. Only grant this to trusted administrators.
+
+Sign out completely and sign back in (disconnect and reconnect if using SSH). Verify again:
+
+```sh
+docker run --rm hello-world
+docker compose version
+```
+
+Both should work without sudo before you continue.
+
 ## 3. Download Open Factory
 
-On the gateway, install Git and clone the project:
+GitHub hosts the project files. Git is a tool for downloading them and retrieving later updates. Choose either the Git method or the ZIP method, not both.
+
+### Method A — Git
+
+On the gateway, install Git and download the project:
 
 ```sh
 sudo apt update
@@ -48,6 +173,8 @@ sudo apt install -y git
 git clone https://github.com/kitflix/open-factory.git
 cd open-factory
 ```
+
+### Method B — ZIP
 
 You can also [download the ZIP](https://github.com/kitflix/open-factory/archive/refs/heads/main.zip), extract it, and open a terminal in the extracted `open-factory-main` folder. On a headless gateway, run the following instead of the Git commands:
 
@@ -59,9 +186,11 @@ unzip open-factory.zip
 cd open-factory-main
 ```
 
+Run `pwd` to see your current directory and `ls` to list its files. You should see `README.md`, `compose.fresh.yaml` and the `scripts` folder.
+
 ## 4. Deploy Open Factory
 
-Run these commands from the project folder on the gateway. The current installer requires Python 3.9 or newer on the gateway.
+Run these commands from the project folder on the gateway. The current installer requires Python 3.9 or newer on the gateway. Python runs the automatic setup helper; you do not need to write Python code.
 
 ```sh
 sudo apt update
@@ -144,6 +273,20 @@ Open [Grafana Overview](http://127.0.0.1:13000/d/of-v3-overview) while the tunne
 3. Put the Arduino on the trusted network that can reach the gateway. The stock sketch uses broker port `1883`. The gateway must have been started with `--mqtt-bind` set to its address on that network.
 4. Select **Arduino UNO R4 WiFi** and the board's USB port in Arduino IDE, then upload. Open **Serial Monitor** at **115200 baud** and look for the Wi-Fi and MQTT connection messages and telemetry from `cnc01`, `imm02`, and `em01`.
 5. Open Grafana Overview. Both simulated machines start in RUNNING, and the meter should show **33 kW**. Send `E` in Serial Monitor for an immediate meter reading. See the [serial commands and expected results](docs/installation.md#arduino-uno-r4-wifi) to test faults, resets, and energy readings.
+
+### Try operating the virtual factory
+
+In Arduino IDE's Serial Monitor, send one character at a time.
+
+| Action | CNC-01 | IMM-02 |
+| --- | --- | --- |
+| Start | 1 | 6 |
+| Idle | 2 | 7 |
+| Trigger fault | 3 | 8 |
+| Power off | 4 | 9 |
+| Reset fault | 5 | 0 |
+
+Send M for the menu or E to publish a meter reading. Both running should show 33 kW; both faulted should show 4.5 kW; both off should show 3 kW. Fault codes remain latched until reset, even when the machines are off. Wait for the telemetry to reach Grafana.
 
 ## 7. Basic maintenance
 
